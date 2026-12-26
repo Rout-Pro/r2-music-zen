@@ -449,7 +449,7 @@ fun FeedScreen(
                         ),
                 ) {
                     OfflineFeedContent(
-                        deviceSongCount = deviceSongCount,
+                        deviceSongCount = deviceSongCount ?: 0,
                         onOpenDeviceSongs = onOpenDeviceSongs,
                         onOpenDownloads = onOpenDownloads,
                     )
@@ -986,7 +986,7 @@ fun FeedScreen(
                         item(key = "zen_bento", contentType = "zen_bento") {
                             ZenBentoGrid(
                                 chartsCount = state.feedData.charts.size,
-                                deviceSongCount = deviceSongCount,
+                                deviceSongCount = deviceSongCount ?: 0,
                                 likedCount = state.feedData.ytLikedSongs.size,
                                 onPlayDailyZen = { viewModel.playInfiniteRadio() },
                                 onPlayCharts = {
