@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lastwave.app.ui.player.computeNavCollapseFrame
 
 internal class LiquidGlyphCollapse(
@@ -77,7 +78,7 @@ internal fun NavigationGlyphs(
             // Clear Text itself as well: unmerged semantic queries must not find the hidden copy.
             val textSemantics = if (captured) Modifier.clearAndSetSemantics { } else Modifier
             val iconModifier = Modifier
-                .size(if (compact) 24.dp else 23.dp)
+                .size(if (compact) 21.dp else 19.dp)
                 .onGloballyPositioned { coords ->
                     if (!captured && collapse != null && index == collapse.anchorIndex() && collapse.progress() <= 0.001f) {
                         val parent = coords.parentLayoutCoordinates
@@ -146,7 +147,7 @@ internal fun NavigationGlyphs(
                             text = item.label,
                             modifier = labelModifier.then(textSemantics),
                             color = tint,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = androidx.compose.ui.text.TextStyle(fontFamily = com.lastwave.app.ui.theme.ZenInterFamily, fontSize = 9.5.sp),
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
