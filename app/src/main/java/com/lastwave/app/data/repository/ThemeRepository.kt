@@ -359,6 +359,10 @@ class ThemeRepository @Inject constructor(
         themePreferences.setZenStyle(uiState.value.zenStyle.next())
     }
 
+    suspend fun setZenStyle(style: ZenStyle) {
+        themePreferences.setZenStyle(style)
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         themePreferences.setThemeMode(mode)
     }
