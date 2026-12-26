@@ -451,6 +451,11 @@ private fun customTypography(font: AppFont, bold: Boolean): Typography {
 }
 
 /** Cached Material 3 [Typography] for the selected [AppFont] and bold-font toggle. */
+/** Preview typeface: Inter with real variable weights, used by Zen screens. */
+val ZenInterFamily: FontFamily by lazy {
+    VariableSpecs[AppFont.INTER]?.let { buildVariableFamily(it, 0f) } ?: FontFamily.Default
+}
+
 fun appTypography(font: AppFont, bold: Boolean): Typography = when (font) {
     AppFont.GOOGLE_SANS_FLEX -> if (bold) LastWaveBoldTypography else LastWaveTypography
     AppFont.SYSTEM -> if (bold) SystemBoldTypography else SystemTypography
