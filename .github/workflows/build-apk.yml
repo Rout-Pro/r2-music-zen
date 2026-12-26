@@ -1,0 +1,72 @@
+name: Build R2 Music Zen APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build signed arm64 release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Fail hard if signing secrets are missing
+        run: |
+          missing=0
+          for v in SIGNING_KEY RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Missing signing secret: $v"; missing=1; fi
+          done
+          if [ "$missing" = "1" ]; then
+            echo "Refusing to build a release APK without the permanent signing key."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install SDK platform 37, build tools, NDK and CMake
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort | tail -n1)
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --list_installed | head -40
+          "$SDKMANAGER" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build signed release APK (arm64-v8a)
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease -PtargetAbis=arm64-v8a \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g" \
+            -Dkotlin.daemon.jvmargs="-Xmx3g -XX:+UseParallelGC" \
+            --parallel --build-cache --max-workers=4 --stacktrace
+
+      - name: Stage and verify APK
+        run: |
+          mkdir -p final_apk
+          cp app/build/outputs/apk/release/app-release.apk final_apk/R2MusicZen-arm64.apk
+          ls -lh final_apk/
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort | tail -n1)
+          "$APKSIGNER" verify --print-certs final_apk/R2MusicZen-arm64.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: R2MusicZen-v1.0.0-APK
+          path: final_apk/R2MusicZen-arm64.apk
+          if-no-files-found: error
