@@ -330,16 +330,16 @@ fun BoxScope.FloatingIsland(
     }
 
     val configuration = LocalConfiguration.current
-    val cardWidth = min(364, configuration.screenWidthDp - 24).dp
+    val cardWidth = min(348, configuration.screenWidthDp - 24).dp
     val sizeSpec = if (expanded) tween<androidx.compose.ui.unit.Dp>(560, easing = ExpandEasing)
     else tween<androidx.compose.ui.unit.Dp>(520, easing = CollapseEasing)
     val islandWidth by animateDpAsState(
-        targetValue = if (expanded) cardWidth else 196.dp,
+        targetValue = if (expanded) cardWidth else if (isPlaying) 176.dp else 126.dp,
         animationSpec = sizeSpec,
         label = "islandWidth",
     )
     val islandHeight by animateDpAsState(
-        targetValue = if (expanded) 222.dp else 38.dp,
+        targetValue = if (expanded) 190.dp else 32.dp,
         animationSpec = sizeSpec,
         label = "islandHeight",
     )
