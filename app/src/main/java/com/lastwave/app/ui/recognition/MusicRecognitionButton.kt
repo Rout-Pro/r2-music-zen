@@ -22,6 +22,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,7 +153,7 @@ fun MusicRecognitionButton(key: String, icon: ImageVector = Icons.Rounded.Graphi
     if (zenPlain) {
         Box(
             Modifier.size(38.dp).clip(CircleShape)
-                .androidx.compose.foundation.clickable(onClick = begin),
+                .clickable(onClick = begin),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = stringResource(R.string.recognize_music),
