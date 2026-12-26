@@ -176,9 +176,10 @@ fun ZenHeader(
     recognitionKey: String,
 ) {
     val p = zenColors()
+    val currentStyle = LocalZenStyle.current
     val cycleTheme = LocalCycleZenStyle.current
     val toast = rememberZenToast()
-    var lastBrandTap by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    var lastBrandTap by remember { androidx.compose.runtime.mutableStateOf(0L) }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -207,7 +208,7 @@ fun ZenHeader(
         MusicRecognitionButton(key = recognitionKey, icon = Icons.Rounded.Mic, zenPlain = true)
         ZenHeaderIconButton(onClick = {
             cycleTheme()
-            toast("Theme: ${zenPalette(LocalZenStyle.current.next()).label}")
+            toast("Theme: ${zenPalette(currentStyle.next()).label}")
         }) {
             Text(p.glyph, fontSize = 17.sp, color = p.ink)
         }
