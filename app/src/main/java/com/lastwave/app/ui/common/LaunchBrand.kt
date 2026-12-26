@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +36,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -69,6 +72,23 @@ private val LocalLaunchBrand = staticCompositionLocalOf<LaunchBrandState?> { nul
 
 @Composable
 internal fun launchBrandVisible(): Boolean = LocalLaunchBrand.current?.visible?.value == true
+
+/** Preview double-tap / settings replay of the launch animation. */
+internal object LaunchReplay {
+    val requests = kotlinx.coroutines.flow.MutableStateFlow(0)
+    fun replay() { requests.value += 1 }
+}
+
+/** Marks the header logo the launch glyph flies to (Zen header). */
+@Composable
+internal fun Modifier.launchBrandTarget(): Modifier {
+    val launch = LocalLaunchBrand.current
+    return this
+        .onGloballyPositioned {
+            launch?.targetBounds = Rect(it.positionInWindow(), it.size.toSize())
+        }
+        .graphicsLayer { alpha = if (launch?.visible?.value == true) 0f else 1f }
+}
 
 @Composable
 private fun LastWaveLogo(modifier: Modifier = Modifier) {
@@ -179,8 +199,13 @@ internal fun LaunchBrandHost(
             provider?.remove()
         }
     }
-    LaunchedEffect(Unit) {
-        if (!visible.value) return@LaunchedEffect
+    val replayCount by LaunchReplay.requests.collectAsState()
+    LaunchedEffect(replayCount) {
+        if (replayCount == 0 && !visible.value) return@LaunchedEffect
+        if (replayCount > 0) {
+            visible.value = true
+            progress.snapTo(0f)
+        }
         try {
             withFrameNanos { }
             delay(750)
@@ -241,7 +266,7 @@ internal fun LaunchBrandHost(
                             }.drawBehind {
                                 // Match the circle in the system splash during the handoff.
                                 drawCircle(
-                                    iconBackground,
+                                    Color(0xFFC8FF1A),
                                     radius = size.minDimension * 31f / 108f,
                                 )
                             },
@@ -282,6 +307,14 @@ internal fun LaunchBrandHost(
                             },
                         )
                     }
+                    Text(
+                        text = "R2 MUSIC",
+                        color = Color.White.copy(alpha = 0.9f * (1f - morphFraction(progress.value))),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 2.sp,
+                        modifier = Modifier.align(Alignment.Center).offset(y = 118.dp),
+                    )
                 }
             }
         }
