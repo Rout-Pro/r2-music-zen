@@ -194,7 +194,7 @@ open class MainShellActivity : androidx.fragment.app.FragmentActivity() {
             val themeViewModel: ThemeViewModel = hiltViewModel()
             val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
 
-            LastWaveTheme(themeState = themeState, onCycleZenStyle = themeViewModel::cycleZenStyle) {
+            LastWaveTheme(themeState = themeState, onCycleZenStyle = themeViewModel::cycleZenStyle, onSetZenStyle = themeViewModel::setZenStyle) {
                 val currentConfig = androidx.compose.ui.platform.LocalViewConfiguration.current
                 val customViewConfig = androidx.compose.runtime.remember(currentConfig) {
                     object : androidx.compose.ui.platform.ViewConfiguration by currentConfig {
