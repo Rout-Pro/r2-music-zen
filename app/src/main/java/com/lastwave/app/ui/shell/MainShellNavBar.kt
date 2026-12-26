@@ -37,6 +37,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -636,7 +640,9 @@ private fun FloatingNavItem(
 }
 
 internal fun MainTab.icon(selected: Boolean = true): ImageVector = when (this) {
-    MainTab.FEED -> if (selected) Icons.Rounded.Home else Icons.Rounded.Home
-    MainTab.STATS -> if (selected) Icons.Rounded.Leaderboard else Icons.Rounded.Leaderboard
-    MainTab.PLAYLISTS -> if (selected) Icons.AutoMirrored.Rounded.QueueMusic else Icons.AutoMirrored.Rounded.QueueMusic
+    MainTab.FEED -> Icons.Rounded.Home
+    MainTab.STATS -> Icons.Rounded.BarChart
+    MainTab.LIBRARY -> Icons.Rounded.MusicNote
+    MainTab.JAM -> Icons.Rounded.Group
+    MainTab.EQ -> Icons.Rounded.Tune
 }
