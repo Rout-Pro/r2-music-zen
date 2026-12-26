@@ -41,8 +41,9 @@ enum class ThemeMode(val storageValue: String) {
 
 enum class ZenStyle(val storageValue: String) {
     SUMI_PAPER("sumi_paper"),
-    SUMI_NIGHT("sumi_night"),
-    MATCHA_BAMBOO("matcha_bamboo");
+    OBSIDIAN_DARK("sumi_night"),
+    KYOTO_MIST("matcha_bamboo"),
+    SAKURA_PORCELAIN("sakura_porcelain");
 
     fun next(): ZenStyle = entries[(ordinal + 1) % entries.size]
 
