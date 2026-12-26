@@ -81,7 +81,7 @@ import com.lastwave.app.ui.common.HeaderActionIcon
  * at once (pager tabs).
  */
 @Composable
-fun MusicRecognitionButton(key: String) {
+fun MusicRecognitionButton(key: String, icon: ImageVector = Icons.Rounded.GraphicEq, zenPlain: Boolean = false) {
     val viewModel: MusicRecognitionViewModel = hiltViewModel(key = key)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -149,7 +149,18 @@ fun MusicRecognitionButton(key: String) {
         if (granted) startCaptureFlow() else permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
 
-    HeaderActionIcon(Icons.Rounded.GraphicEq, stringResource(R.string.recognize_music), begin)
+    if (zenPlain) {
+        Box(
+            Modifier.size(38.dp).clip(CircleShape)
+                .androidx.compose.foundation.clickable(onClick = begin),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = stringResource(R.string.recognize_music),
+                tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
+        }
+    } else {
+        HeaderActionIcon(icon, stringResource(R.string.recognize_music), begin)
+    }
 
     if (state != RecognitionState.Idle) {
         RecognitionSheet(
