@@ -58,10 +58,11 @@ private object SilentHapticFeedback : HapticFeedback {
 fun LastWaveTheme(
     themeState: ThemeUiState,
     onCycleZenStyle: () -> Unit = {},
+    onSetZenStyle: (ZenStyle) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    // Zen: Sumi-e Night is the dark style; Paper/Matcha are light.
-    val isDark = themeState.zenStyle == ZenStyle.SUMI_NIGHT
+    // Zen: Obsidian Dark is the dark style; Paper/Kyoto/Sakura are light.
+    val isDark = themeState.zenStyle == ZenStyle.OBSIDIAN_DARK
     // ThemeRepository resolves the scheme (now-playing artwork, else wallpaper
     // Monet on S+), so the UI, widgets and notification agree. Not animated: the
     // scheme is a static local, so each animation frame recomposed the whole app
@@ -140,6 +141,7 @@ fun LastWaveTheme(
                 LocalIsDarkTheme provides isDark,
                 LocalZenStyle provides themeState.zenStyle,
                 LocalCycleZenStyle provides onCycleZenStyle,
+                LocalSetZenStyle provides onSetZenStyle,
                 com.lastwave.app.ui.common.LocalPredictiveBackEnabled provides themeState.predictiveBackGestures,
             ) {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
