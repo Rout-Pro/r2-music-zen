@@ -640,11 +640,11 @@ internal fun MiniPlayer(
                     },
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 10.dp)
-                            .collapseVerticalPadding(6.dp, 2.5.dp, compactProgress),
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                            .collapseVerticalPadding(11.dp, 9.dp, compactProgress),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.collapseSquare(56.dp, 40.dp, compactProgress)) {
+                        Box(Modifier.collapseSquare(40.dp, 40.dp, compactProgress)) {
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -661,12 +661,12 @@ internal fun MiniPlayer(
                         val miniTitleColor = if (LocalIsDarkTheme.current) Color.White else Color.Black
                         val miniArtistColor = if (LocalIsDarkTheme.current) Color.White.copy(alpha = 0.7f)
                             else Color.Black.copy(alpha = 0.7f)
-                        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                             ExplicitTitle(track.isExplicit, tagColor = miniArtistColor) {
                                 Text(
                                     track.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = androidx.compose.ui.text.TextStyle(fontFamily = com.lastwave.app.ui.theme.ZenInterFamily, fontSize = 13.sp),
+                                    fontWeight = FontWeight.SemiBold,
                                     color = miniTitleColor,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -675,7 +675,7 @@ internal fun MiniPlayer(
                             }
                             Text(
                                 track.artist,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = androidx.compose.ui.text.TextStyle(fontFamily = com.lastwave.app.ui.theme.ZenInterFamily, fontSize = 10.5.sp),
                                 color = miniArtistColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -688,7 +688,7 @@ internal fun MiniPlayer(
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(46.dp).collapseScale(0.85f, compactProgress),
+                            modifier = Modifier.size(36.dp).collapseScale(0.95f, compactProgress),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 if (state.isBuffering) {
@@ -698,7 +698,7 @@ internal fun MiniPlayer(
                                         strokeWidth = 2.5.dp,
                                     )
                                 } else {
-                                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(27.dp))
+                                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -707,20 +707,20 @@ internal fun MiniPlayer(
                             enabled = state.queueSize > 1,
                             shapes = IconButtonDefaults.shapes(),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                disabledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                                 disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                             ),
                             modifier = Modifier
-                                .padding(start = 8.dp)
-                                .size(46.dp)
-                                .collapseScale(0.85f, compactProgress),
+                                .padding(start = 2.dp)
+                                .size(36.dp)
+                                .collapseScale(0.95f, compactProgress),
                         ) {
                             Icon(
                                 Icons.Rounded.SkipNext,
                                 contentDescription = "Next",
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
@@ -749,7 +749,7 @@ internal fun MiniPlayer(
                 shadowElevation = 6.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .collapseHeight(68.dp, 56.dp, compactProgress)
+                    .collapseHeight(62.dp, 58.dp, compactProgress)
                     .clickable(interactionSource = barInteraction, indication = null, onClick = onExpand),
             ) {
                 Row(
@@ -762,7 +762,7 @@ internal fun MiniPlayer(
                     // variant made the restored Material You tray feel oversized.
                     Box(
                         modifier = Modifier
-                            .collapseSquare(54.dp, 40.dp, compactProgress)
+                            .collapseSquare(40.dp, 40.dp, compactProgress)
                             .graphicsLayer {
                                 scaleX = m3ArtworkScale.value
                                 scaleY = scaleX
