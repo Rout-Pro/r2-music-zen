@@ -213,7 +213,9 @@ class MainShellViewModel @Inject constructor(
 internal enum class MainTab(val labelRes: Int) {
     FEED(R.string.nav_feed),
     STATS(R.string.nav_stats),
-    PLAYLISTS(R.string.nav_playlists),
+    LIBRARY(R.string.nav_playlists),
+    JAM(R.string.nav_jam),
+    EQ(R.string.nav_eq),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -233,6 +235,8 @@ fun MainShell(
     onOpenPodcasts: () -> Unit = {},
     onOpenPodcastShow: (String) -> Unit = {},
     onOpenYouTubeLogin: () -> Unit = {},
+    onOpenR2Extras: () -> Unit = {},
+    onOpenSpotifyLogin: () -> Unit = {},
     onReturnToHome: () -> Boolean = { false },
     /** True once Home is the only screen showing; false while a page covers it or slides over it. */
     isCurrent: () -> Boolean = { true },
@@ -263,6 +267,7 @@ fun MainShell(
     val musicPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
     var showAccountMenu by remember { mutableStateOf(false) }
     var showJamSheet by remember { mutableStateOf(false) }
+    var showZenSettings by remember { mutableStateOf(false) }
     val ytConnection by mainShellViewModel.ytConnection.collectAsStateWithLifecycle()
     val settings by mainShellViewModel.settings.collectAsStateWithLifecycle(initialValue = null)
     var promptDismissedThisSession by rememberSaveable { mutableStateOf(false) }
@@ -423,35 +428,50 @@ fun MainShell(
                     resetKey = pagerState.currentPage,
                     onBack = { scope.launch { pagerState.animateScrollToPage(feedIndex) } },
                 ) {
-                    when (tabs[page]) {
-                        MainTab.FEED -> FeedScreen(
-                            onOpenSettings = { showAccountMenu = true },
-                            onOpenSearch = onOpenSearch,
-                            onOpenDiscover = onOpenDiscover,
-                            onOpenGenres = onOpenGenres,
-                            onOpenPlaylist = onOpenPlaylist,
-                            onOpenFeedPlaylist = onOpenFeedPlaylist,
-                            onOpenNewReleases = onOpenNewReleases,
-                            onOpenDownloads = onOpenDownloads,
-                            onOpenDeviceSongs = onOpenDeviceSongs,
-                            onOpenPodcasts = onOpenPodcasts,
-                            onOpenPodcastShow = onOpenPodcastShow,
-                            onOpenYouTubeLogin = onOpenYouTubeLogin,
-                            feedTapEvents = feedTapEvents,
-                        )
-                        MainTab.STATS -> HomeScreen(
-                            onOpenSettings = { showAccountMenu = true },
-                            onOpenSearch = onOpenSearch,
-                            onOpenDiscover = onOpenDiscover,
-                            onOpenGenres = onOpenGenres,
-                            onOpenListeningStats = onOpenListeningStats,
-                            onOpenDownloads = onOpenDownloads,
-                            avatarUrl = ytConnection.photoUrl.takeIf { ytConnection.isConnected },
-                        )
-                        MainTab.PLAYLISTS -> PlaylistScreen(
-                            onOpenPlaylist = onOpenPlaylist,
-                            onOpenFeedPlaylist = onOpenFeedPlaylist,
-                        )
+                    val goFeed = {
+                        selectedTabIndex = feedIndex
+                        scope.launch { pagerState.scrollToPage(feedIndex) }
+                        Unit
+                    }
+                    com.lastwave.app.ui.zen.ZenTabScaffold(
+                        onBrandTap = goFeed,
+                        onOpenSettingsSheet = { showZenSettings = true },
+                        recognitionKey = "zen-header-" + tabs[page].name,
+                    ) {
+                        when (tabs[page]) {
+                            MainTab.FEED -> com.lastwave.app.ui.zen.ZenFeedScreen(
+                                onOpenSearch = onOpenSearch,
+                                onOpenDiscover = onOpenDiscover,
+                                onOpenGenres = onOpenGenres,
+                                onOpenPlaylist = onOpenPlaylist,
+                                onOpenFeedPlaylist = onOpenFeedPlaylist,
+                                onOpenNewReleases = onOpenNewReleases,
+                                onOpenDownloads = onOpenDownloads,
+                                onOpenDeviceSongs = onOpenDeviceSongs,
+                                onOpenPodcasts = onOpenPodcasts,
+                                onOpenExtras = onOpenR2Extras,
+                                onGoLibrary = {
+                                    val idx = tabs.indexOf(MainTab.LIBRARY)
+                                    selectedTabIndex = idx
+                                    scope.launch { pagerState.scrollToPage(idx) }
+                                },
+                            )
+                            MainTab.STATS -> com.lastwave.app.ui.zen.ZenStatsScreen(
+                                onOpenWrapped = onOpenWrapped,
+                                onOpenListeningStats = onOpenListeningStats,
+                            )
+                            MainTab.LIBRARY -> com.lastwave.app.ui.zen.ZenLibraryScreen(
+                                onOpenPlaylist = onOpenPlaylist,
+                                onOpenFeedPlaylist = onOpenFeedPlaylist,
+                                onOpenDeviceSongs = onOpenDeviceSongs,
+                                onOpenDownloads = onOpenDownloads,
+                                onOpenPodcasts = onOpenPodcasts,
+                                onOpenYouTubeLogin = onOpenYouTubeLogin,
+                                onOpenSpotifyLogin = onOpenSpotifyLogin,
+                            )
+                            MainTab.JAM -> com.lastwave.app.ui.zen.ZenJamScreen()
+                            MainTab.EQ -> com.lastwave.app.ui.zen.ZenEqScreen()
+                        }
                     }
                 }
             }
@@ -612,6 +632,15 @@ fun MainShell(
             }
             onDispose { bottomNavSlot.value = { _ -> } }
         }
+    }
+
+    if (showZenSettings) {
+        com.lastwave.app.ui.zen.ZenSettingsSheet(
+            onDismiss = { showZenSettings = false },
+            onOpenFullSettings = onOpenSettings,
+            onOpenExtras = onOpenR2Extras,
+            onOpenQuickActions = { showAccountMenu = true },
+        )
     }
 
     if (showAccountMenu) {
