@@ -32,6 +32,10 @@ class ThemeViewModel @Inject constructor(
         themeRepository.cycleZenStyle()
     }
 
+    fun setZenStyle(style: com.lastwave.app.data.local.ZenStyle) = viewModelScope.launch {
+        themeRepository.setZenStyle(style)
+    }
+
     fun setThemeMode(mode: com.lastwave.app.data.local.ThemeMode) = viewModelScope.launch {
         themeRepository.setThemeMode(mode)
     }
