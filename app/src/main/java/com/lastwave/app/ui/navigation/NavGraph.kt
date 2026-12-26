@@ -434,6 +434,12 @@ private fun KeptShell(
                 onOpenYouTubeLogin = {
                     navController.navigate(Screen.YouTubeLogin.route)
                 },
+                onOpenR2Extras = {
+                    navController.navigate(Screen.R2Extras.route)
+                },
+                onOpenSpotifyLogin = {
+                    navController.navigate(Screen.SpotifyLogin.route)
+                },
                 onReturnToHome = {
                     if (navController.currentDestination?.route != Screen.MainShell.route) {
                         navController.popBackStack(Screen.MainShell.route, inclusive = false)
