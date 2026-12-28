@@ -65,7 +65,7 @@ jobs:
           "$APKSIGNER" verify --print-certs final_apk/R2MusicZen-arm64.apk
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: R2MusicZen-v1.1.0-APK
           path: final_apk/R2MusicZen-arm64.apk
